@@ -60,6 +60,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+
 public class Drip extends Fragment implements SerialInputOutputManager.Listener, AdapterView.OnItemSelectedListener {
     // private Fragment anrFragment;
     @Override
@@ -173,6 +174,7 @@ public class Drip extends Fragment implements SerialInputOutputManager.Listener,
      *   command lenght is length of commandList
      */
     public List<String> updateCommandList = Arrays.asList(
+            "mode",
             "tank",
             "bok",
             "bwater",
@@ -453,7 +455,7 @@ public class Drip extends Fragment implements SerialInputOutputManager.Listener,
                     return false;
                 }
                 sendPriorityCommand("fdrun", Integer.toString(totalSeconds));
-                Log.d("Drio", "Field Dose Update from Seconds:" + totalSeconds);
+                Log.d("Drip", "Field Dose Update from Seconds:" + totalSeconds);
                 // Hide keyboard using EditText's window token
                 InputMethodManager imm = (InputMethodManager) getContext().getSystemService(Activity.INPUT_METHOD_SERVICE);
                 imm.hideSoftInputFromWindow(FdRunTimeCountSec.getWindowToken(), 0);
@@ -1094,36 +1096,28 @@ public class Drip extends Fragment implements SerialInputOutputManager.Listener,
 
 
     private boolean sendJson(String cmd, String value) {
-        // int j = 0;
-        SpannableStringBuilder json = new SpannableStringBuilder();
-        json.append("{\"");
-        json.append(cmd);
-        json.append("\":");
-        json.append(value);
-        json.append("}");
-        json.append("\n");
-        try {
-            send(String.valueOf(json));
-        } catch (Exception e) {
-            onRunError(e);
-        }
-        return true;
+        return SerialCommandSupport.sendJson(
+                cmd,
+                value,
+                connected,
+                getActivity(),
+                usbSerialPort,
+                WRITE_WAIT_MILLIS,
+                this::onRunError,
+                null
+        );
     }
 
     private void send(String str) {
-        if (!connected) {
-            Toast.makeText(getActivity(), "not connected", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        try {
-            byte[] data = (str + '\n').getBytes();
-            SpannableStringBuilder spn = new SpannableStringBuilder();
-            spn.append(str);
-            spn.setSpan(new ForegroundColorSpan(ContextCompat.getColor(requireContext(), R.color.colorSendText)), 0, spn.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-            usbSerialPort.write(data, WRITE_WAIT_MILLIS);
-        } catch (Exception e) {
-            onRunError(e);
-        }
+        SerialCommandSupport.send(
+                str,
+                connected,
+                getActivity(),
+                usbSerialPort,
+                WRITE_WAIT_MILLIS,
+                this::onRunError,
+                null
+        );
     }
 
     /*private void read() {

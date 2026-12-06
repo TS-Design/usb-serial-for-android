@@ -15,6 +15,13 @@ Java.  You get a raw serial port with `read()`, `write()`, and [other functions]
 
 ## Quick Start
 
+### Building this repository
+
+Use JDK 21 to run Gradle. The Gradle daemon JVM criteria select Java 21;
+in Android Studio, also select a Java 21 JDK under
+**Settings > Build, Execution, Deployment > Build Tools > Gradle > Gradle JDK**,
+then sync the project. Gradle 8.10.2 cannot run on Java 25.
+
 **1.** Add library to your project:
 
 Add jitpack.io repository to your root build.gradle:

@@ -839,7 +839,6 @@ public class AnrFragment extends Fragment implements SerialInputOutputManager.Li
         priorityCommandValue = pValue;
     }
 
-
     private void connect() {
         UsbDevice device = null;
         UsbManager usbManager = (UsbManager) getActivity().getSystemService(Context.USB_SERVICE);
@@ -1304,36 +1303,28 @@ public class AnrFragment extends Fragment implements SerialInputOutputManager.Li
     }
 
     private boolean sendJson(String cmd, String value) {
-        // int j = 0;
-        SpannableStringBuilder json = new SpannableStringBuilder();
-        json.append("{\"");
-        json.append(cmd);
-        json.append("\":");
-        json.append(value);
-        json.append("}");
-        json.append("\n");
-        try {
-            send(String.valueOf(json));
-        } catch (Exception e) {
-            onRunError(e);
-        }
-        return true;
+        return SerialCommandSupport.sendJson(
+                cmd,
+                value,
+                connected,
+                getActivity(),
+                usbSerialPort,
+                WRITE_WAIT_MILLIS,
+                this::onRunError,
+                null
+        );
     }
 
     private void send(String str) {
-        if (!connected) {
-            Toast.makeText(getActivity(), "not connected", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        try {
-            byte[] data = (str + '\n').getBytes();
-            SpannableStringBuilder spn = new SpannableStringBuilder();
-            spn.append(str);
-            spn.setSpan(new ForegroundColorSpan(ContextCompat.getColor(requireContext(), R.color.colorSendText)), 0, spn.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-            usbSerialPort.write(data, WRITE_WAIT_MILLIS);
-        } catch (Exception e) {
-            onRunError(e);
-        }
+        SerialCommandSupport.send(
+                str,
+                connected,
+                getActivity(),
+                usbSerialPort,
+                WRITE_WAIT_MILLIS,
+                this::onRunError,
+                null
+        );
     }
 
     /*private void read() {

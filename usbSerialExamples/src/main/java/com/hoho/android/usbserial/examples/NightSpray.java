@@ -177,6 +177,7 @@ public class NightSpray extends Fragment implements SerialInputOutputManager.Lis
      *   command lenght is length of commandList
      */
     public List<String> updateCommandList = Arrays.asList(
+            "mode",
             "tank",
             "bok",
             "bwater",
@@ -200,7 +201,7 @@ public class NightSpray extends Fragment implements SerialInputOutputManager.Lis
             "bHigh",
             "bairalrm",
             "flow",
-            "log",
+            // "log",
             "time"
             // "perdur"
     );
@@ -1101,36 +1102,28 @@ public class NightSpray extends Fragment implements SerialInputOutputManager.Lis
     }*/
 
     private boolean sendJson(String cmd, String value) {
-        // int j = 0;
-        SpannableStringBuilder json = new SpannableStringBuilder();
-        json.append("{\"");
-        json.append(cmd);
-        json.append("\":");
-        json.append(value);
-        json.append("}");
-        json.append("\n");
-        try {
-            send(String.valueOf(json));
-        } catch (Exception e) {
-            onRunError(e);
-        }
-        return true;
+        return SerialCommandSupport.sendJson(
+                cmd,
+                value,
+                connected,
+                getActivity(),
+                usbSerialPort,
+                WRITE_WAIT_MILLIS,
+                this::onRunError,
+                null
+        );
     }
 
     private void send(String str) {
-        if (!connected) {
-            Toast.makeText(getActivity(), "not connected", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        try {
-            byte[] data = (str + '\n').getBytes();
-            SpannableStringBuilder spn = new SpannableStringBuilder();
-            spn.append(str);
-            spn.setSpan(new ForegroundColorSpan(ContextCompat.getColor(requireContext(), R.color.colorSendText)), 0, spn.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-            usbSerialPort.write(data, WRITE_WAIT_MILLIS);
-        } catch (Exception e) {
-            onRunError(e);
-        }
+        SerialCommandSupport.send(
+                str,
+                connected,
+                getActivity(),
+                usbSerialPort,
+                WRITE_WAIT_MILLIS,
+                this::onRunError,
+                null
+        );
     }
 
     /*private void read() {

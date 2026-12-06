@@ -45,7 +45,7 @@ import com.hoho.android.usbserial.driver.UsbSerialDriver;
 import com.hoho.android.usbserial.driver.UsbSerialPort;
 import com.hoho.android.usbserial.driver.UsbSerialProber;
 import com.hoho.android.usbserial.util.SerialInputOutputManager;
-import com.hoho.android.usbserial.examples.BuildConfig;
+// import com.hoho.android.usbserial.examples.BuildConfig;
 
 import androidx.lifecycle.ViewModelProvider;
 
@@ -139,6 +139,7 @@ public class TerminalFragment extends Fragment implements SerialInputOutputManag
 
     public int commandLength = updateCommandList.size();
     public int commandListIndex = 0;
+    private boolean clearManualBeforePoll = true;
 
     public TerminalFragment() {
         broadcastReceiver = new BroadcastReceiver() {
@@ -203,20 +204,17 @@ public class TerminalFragment extends Fragment implements SerialInputOutputManag
         public void run() {
             mainLooper.postDelayed(update, UPDATE_INTERVAL_MILLIS);
             if (connected) {
-                if(panelData.containsKey("bmantest")) {
-                    if (panelData.getPanelString("bmantest").equals("true")) {                    // Clear Manual Test if true
-                        priorityCommandEnabled = true;
-                        priorityCommandValue = "false";
-                        priorityCommand = "bmantest";
-                    }
-                }
-
-                if(priorityCommandEnabled == true) {                                // Prempt command loop if priority command
+                if (clearManualBeforePoll && panelData.getPanelBool("bmantest")) {
+                    sendJson("bmantest", "false");
+                    clearManualBeforePoll = false;
+                } else if(priorityCommandEnabled == true) {                                // Prempt command loop if priority command
                     sendJson(priorityCommand, priorityCommandValue);
                     priorityCommandEnabled = false;
-                }
-                else
+                    clearManualBeforePoll = true;
+                } else {
                     sendJson(updateCommandList.get(commandListIndex++), "Query");
+                    clearManualBeforePoll = true;
+                }
                 if (commandListIndex == commandLength)
                     commandListIndex = 0;
             }
@@ -270,12 +268,14 @@ public class TerminalFragment extends Fragment implements SerialInputOutputManag
             requireActivity().registerReceiver(broadcastReceiver, new IntentFilter(INTENT_ACTION_GRANT_USB));
         }
         Toast.makeText(getActivity(), "onResume Term", Toast.LENGTH_SHORT).show();
+        mainLooper.postDelayed(update, UPDATE_INTERVAL_MILLIS);
         if(usbPermission == UsbPermission.Unknown || usbPermission == UsbPermission.Granted)
             mainLooper.post(this::connect);
     }
     @Override
     public void onPause() {
         mainLooper.removeCallbacks(postMsg);
+        mainLooper.removeCallbacks(update);
         if(connected) {
             status("disconnected");
             disconnect();
@@ -359,11 +359,15 @@ public class TerminalFragment extends Fragment implements SerialInputOutputManag
                 Toast.makeText(getActivity(), "Spinner Nothing", Toast.LENGTH_SHORT).show();
             }
         });
-        /* Start Update timer to sync UI   */
         SerialNumber.setText("SN 1234567890");
-        mainLooper.postDelayed(update, UPDATE_INTERVAL_MILLIS);
         panelData = new ViewModelProvider(requireActivity()).get(PanelViewModel.class).panelData;
         return view;
+    }
+
+    @Override
+    public void onViewStateRestored(@Nullable Bundle savedInstanceState) {
+        super.onViewStateRestored(savedInstanceState);
+        updateModeSelection();
     }
 
     public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
@@ -440,6 +444,7 @@ public class TerminalFragment extends Fragment implements SerialInputOutputManag
         priorityCommand = pCmd;
         priorityCommandValue = pValue;
     }
+
     private void connect() {
         UsbDevice device = null;
         UsbManager usbManager = (UsbManager) getActivity().getSystemService(Context.USB_SERVICE);
@@ -482,11 +487,13 @@ public class TerminalFragment extends Fragment implements SerialInputOutputManag
         try {
             usbSerialPort.open(usbConnection);
             usbSerialPort.setParameters(baudRate, 8, 1, UsbSerialPort.PARITY_NONE);
-            if(withIoManager) {
-                usbIoManager = new SerialInputOutputManager(usbSerialPort, this);
-                usbIoManager.start();
-            }
+            usbSerialPort.setDTR(true);
+            usbSerialPort.setRTS(true);        usbIoManager = new SerialInputOutputManager(usbSerialPort, this);
+            usbIoManager.setReadTimeout(200); // ms
+            usbIoManager.start();
             status("connected");
+            commandListIndex = 0;
+            clearManualBeforePoll = true;
             connected = true;
         } catch (Exception e) {
             status("connection failed: " + e.getMessage());
@@ -515,26 +522,7 @@ public class TerminalFragment extends Fragment implements SerialInputOutputManag
                     panelData.getPanelString("KEY") + ":" + panelData.getPanelString("VALUE") + "\n");
             appendReceiveText(spn);
         }
-        if (panelData.containsKey("mode")) {          // Set Mode Radio Button
-            if (panelData.getPanelString("mode").equals("bANR"))
-                main_mode.check(R.id.banr);
-            else if (panelData.getPanelString("mode").equals("bBNR"))
-                main_mode.check(R.id.bbnr);
-            else if (panelData.getPanelString("mode").equals("bDMD"))
-                main_mode.check(R.id.bdmd);
-            else if (panelData.getPanelString("mode").equals("bSPY"))
-                main_mode.check(R.id.bspy);
-            else if (panelData.getPanelString("mode").equals("bDRIP"))
-                main_mode.check(R.id.bdrip);
-            else if (panelData.getPanelString("mode").equals("bMICRO"))
-                main_mode.check(R.id.bmicro);
-            else if (panelData.getPanelString("mode").equals("bGRAV"))
-                main_mode.check(R.id.grav);
-            else if (panelData.getPanelString("mode").equals("bmantest"))
-                main_mode.check(R.id.manual);
-            else if (panelData.getPanelString("mode").equals("binit"))
-                main_mode.check(R.id.binit);
-        }
+        updateModeSelection();
         if (panelData.containsKey("tank")) {
             tankItemIndex = "0";
             if (panelData.getPanelString("tank").equals( "500"))
@@ -583,6 +571,30 @@ public class TerminalFragment extends Fragment implements SerialInputOutputManag
                 //showTankPopUp();
                 popUpDialogPosted = true;
             }
+        }
+    }
+
+    private void updateModeSelection() {
+        int buttonId = modeButtonId(panelData.getPanelString("mode"));
+        if (buttonId != View.NO_ID) {
+            main_mode.check(buttonId);
+        }
+    }
+
+    static int modeButtonId(String mode) {
+        if (mode == null) return View.NO_ID;
+        switch (mode) {
+            case "bANR": return R.id.banr;
+            case "bNR":
+            case "bBNR": return R.id.bbnr;
+            case "bDMD": return R.id.bdmd;
+            case "bSPY": return R.id.bspy;
+            case "bDRIP": return R.id.bdrip;
+            case "bMICRO": return R.id.bmicro;
+            case "bGRAV": return R.id.grav;
+            case "bmantest": return R.id.manual;
+            case "binit": return R.id.binit;
+            default: return View.NO_ID;
         }
     }
     public void modeEnable(RadioGroup main_mode) {
@@ -829,44 +841,35 @@ public class TerminalFragment extends Fragment implements SerialInputOutputManag
 //            main_mode.setEnabled(true);
     }
     private boolean sendJson(String cmd, String value) {
-        int j = 0;
-        SpannableStringBuilder json = new SpannableStringBuilder();
-        json.append("{\"");
-        json.append(cmd);
-        json.append("\":");
-        json.append(value);
-        json.append("}");
-        json.append("\n");
-        try {
-            send(String.valueOf(json));
-        } catch (Exception e) {
-            onRunError(e);
-        }
-        return true;
+        return SerialCommandSupport.sendJson(
+                cmd,
+                value,
+                connected,
+                getActivity(),
+                usbSerialPort,
+                WRITE_WAIT_MILLIS,
+                this::onRunError,
+                this::appendSendText
+        );
     }
+
     private void send(String str) {
-        if(!connected) {
-            Toast.makeText(getActivity(), "not connected", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        try {
-            //dataLayer.setMsgAck(false);
-            byte[] data = (str + '\n').getBytes();
-            SpannableStringBuilder spn = new SpannableStringBuilder();
-            /* spn.append("send " + data.length + " bytes\n");
-            spn.append(HexDump.dumpHexString(data)).append("\n");
-            spn.append(data + "\n");*/
-            spn.append(str);
-            spn.setSpan(new ForegroundColorSpan(ContextCompat.getColor(requireContext(), R.color.colorSendText)), 0, spn.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-            appendReceiveText(spn);
-            usbSerialPort.write(data, WRITE_WAIT_MILLIS);
-        } catch (Exception e) {
-            onRunError(e);
-        }
-/*        for (int k = 0; k < 30000; k++) {
-            if (dataLayer.isMsgAck())
-                break;
-        }*/
+        SerialCommandSupport.send(
+                str,
+                connected,
+                getActivity(),
+                usbSerialPort,
+                WRITE_WAIT_MILLIS,
+                this::onRunError,
+                this::appendSendText
+        );
+    }
+
+    private void appendSendText(String str) {
+        SpannableStringBuilder spn = new SpannableStringBuilder();
+        spn.append(str);
+        spn.setSpan(new ForegroundColorSpan(ContextCompat.getColor(requireContext(), R.color.colorSendText)), 0, spn.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+        appendReceiveText(spn);
     }
     private void read() {
         if(!connected) {
