@@ -10,13 +10,13 @@
 
     <RadioGroup
         android:id="@+id/main_mode"
-        android:layout_width="445dp"
-        android:layout_height="397dp"
-        android:layout_marginTop="16dp"
+        android:layout_width="346dp"
+        android:layout_height="432dp"
+        android:layout_marginTop="24dp"
         android:orientation="vertical"
         android:visibility="visible"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.153"
+        app:layout_constraintHorizontal_bias="0.052"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
@@ -129,11 +129,8 @@
 
     <Spinner
         android:id="@+id/tankDropDown"
-        android:layout_width="166dp"
-        android:layout_height="112dp"
-        android:paddingLeft="10pt"
-        android:paddingRight="10pt"
-        android:paddingBottom="10pt"
+        android:layout_width="188dp"
+        android:layout_height="50dp"
         android:spinnerMode="dropdown"
         android:textColor="@color/cardview_light_background"
         android:textSize="18sp"
@@ -142,75 +139,111 @@
         app:layout_constraintTop_toBottomOf="@+id/_gallonslabel" />
 
     <TextView
-        android:id="@+id/RevNumber"
+        android:id="@+id/panelRevHDR"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:text="@string/UiRevision"
+        android:layout_marginBottom="8dp"
+        android:text="Panel Version"
         android:textSize="@dimen/GallonTextSize"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.075"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/main_mode" />
+        app:layout_constraintBottom_toTopOf="@+id/panelVersion"
+        app:layout_constraintStart_toStartOf="@+id/panelVersion" />
 
     <TextView
         android:id="@+id/timeLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:paddingStart="10pt"
-        android:paddingEnd="10pt"
-        android:text="Time"
+        android:text="Panel Time"
         android:textColor="@android:color/secondary_text_dark"
         android:textSize="@dimen/GallonTextSize"
-        app:layout_constraintStart_toStartOf="@+id/RevNumber"
-        app:layout_constraintTop_toBottomOf="@+id/RevNumber" />
+        app:layout_constraintStart_toStartOf="@+id/uiVersion"
+        app:layout_constraintTop_toBottomOf="@+id/uiVersion" />
 
     <TextView
         android:id="@+id/timeRemote"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="48dp"
-        android:layout_marginTop="4dp"
-        android:paddingStart="10pt"
-        android:paddingTop="1dp"
-        android:paddingEnd="10pt"
-        android:paddingBottom="10pt"
+        android:layout_marginTop="8dp"
+
         android:text="00:00:00"
         android:textColor="@android:color/secondary_text_dark"
-        android:textSize="@dimen/GallonTextSize"
+        android:textSize="20dp"
         android:visibility="visible"
-        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintStart_toStartOf="@+id/timeLabel"
         app:layout_constraintTop_toBottomOf="@+id/timeLabel" />
+
+    <TextView
+        android:id="@+id/SerialNumberText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Panel SN"
+        android:textSize="@dimen/GallonTextSize"
+        app:layout_constraintBottom_toTopOf="@+id/SerialNumber"
+        app:layout_constraintStart_toStartOf="@+id/SerialNumber"
+        app:layout_constraintTop_toTopOf="@+id/panelRevHDR"
+        app:layout_constraintVertical_bias="0.0" />
 
     <TextView
         android:id="@+id/SerialNumber"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="40dp"
-        android:text="SN 1234567890"
+        android:ems="10"
+        android:inputType="number"
+        android:text="0000"
         android:textSize="@dimen/GallonTextSize"
-        app:layout_constraintStart_toEndOf="@+id/RevNumber"
-        app:layout_constraintTop_toTopOf="@+id/RevNumber" />
+        app:layout_constraintStart_toEndOf="@+id/panelVersion"
+        app:layout_constraintTop_toTopOf="@+id/panelVersion" />
+
+    <TextView
+        android:id="@+id/panelVersion"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="48dp"
+        android:ems="10"
+        android:text="0.0.0"
+        android:textSize="@dimen/GallonTextSize"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/main_mode" />
+
+    <TextView
+        android:id="@+id/uiVersionText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:inputType="text"
+        android:text="UI Version"
+        android:textSize="@dimen/GallonTextSize"
+        app:layout_constraintEnd_toStartOf="@+id/_gallonslabel"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="@+id/panelVersion"
+        app:layout_constraintTop_toBottomOf="@+id/panelVersion" />
+
+    <TextView
+        android:id="@+id/uiVersion"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:ems="10"
+        android:text="0.0.0"
+        android:textSize="@dimen/GallonTextSize"
+        app:layout_constraintStart_toStartOf="@+id/panelVersion"
+        app:layout_constraintTop_toBottomOf="@+id/uiVersionText" />
 
     <TextView
         android:id="@+id/_gallonslabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="288dp"
-        android:layout_marginTop="24dp"
-        android:paddingLeft="10pt"
-        android:text=" Tank Size Gallons"
+        android:text="Tank Size Gallons"
         android:textColor="@android:color/secondary_text_dark"
         android:textSize="@dimen/GallonTextSize"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/main_mode" />
+        app:layout_constraintStart_toStartOf="@+id/SerialNumber"
+        app:layout_constraintTop_toBottomOf="@+id/SerialNumber" />
 
     <ScrollView
         android:id="@+id/receiveScrollView"
-        android:layout_width="745dp"
-        android:layout_height="265dp"
+        android:layout_width="661dp"
+        android:layout_height="117dp"
         android:layout_marginTop="5dp"
+        android:layout_marginBottom="43dp"
         android:scrollbars="vertical"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -244,33 +277,31 @@
         android:id="@+id/altButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:layout_marginEnd="80dp"
+        android:layout_marginTop="124dp"
         android:text="Simplex"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="@+id/hootBug"
         app:layout_constraintTop_toBottomOf="@+id/hootBug" />
 
     <Button
         android:id="@+id/bulletButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="152dp"
-        android:layout_marginEnd="80dp"
+        android:layout_marginTop="20dp"
         android:text="Bullet"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/hootBug" />
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="@+id/altButton"
+        app:layout_constraintTop_toBottomOf="@+id/altButton" />
 
     <Button
         android:id="@+id/noChlorineAlarm"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:layout_marginEnd="80dp"
+        android:layout_marginTop="16dp"
         android:text="Chlorine Alarm"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.555"
         app:layout_constraintStart_toStartOf="@+id/bulletButton"
         app:layout_constraintTop_toBottomOf="@+id/bulletButton" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
-

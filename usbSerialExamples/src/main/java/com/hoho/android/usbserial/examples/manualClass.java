@@ -40,7 +40,10 @@ import com.hoho.android.usbserial.driver.UsbSerialProber;
 import com.hoho.android.usbserial.util.SerialInputOutputManager;
 
 import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 public class manualClass extends TerminalFragment implements SerialInputOutputManager.Listener, AdapterView.OnItemSelectedListener {
 
@@ -141,6 +144,20 @@ public class manualClass extends TerminalFragment implements SerialInputOutputMa
             postDataLayer();
 
             //Toast.makeText(getActivity(), "HID Timeout", Toast.LENGTH_SHORT).show();
+        }
+    };
+    final Runnable setPanelTime = new Runnable() {
+        @Override
+        public void run() {
+            String currentDate = new SimpleDateFormat("dd MM yyyy", Locale.getDefault()).format(new Date());
+            String currentTime = new SimpleDateFormat("HH mm ss", Locale.getDefault()).format(new Date());
+            if (connected) {
+                String uiTime = currentTime + " " + currentDate;
+                sendJson("time", uiTime);
+                Toast.makeText(getActivity(), "Panel Time Updated", Toast.LENGTH_SHORT).show();
+            } else {
+                mainLooper.postDelayed(setPanelTime, 1000); // Keep Trying if disconnected
+            }
         }
     };
     @SuppressWarnings("deprecation")
@@ -292,6 +309,9 @@ public class manualClass extends TerminalFragment implements SerialInputOutputMa
         int id = item.getItemId();
         if (id == R.id.clear) {
             //receiveText.setText("");
+            return true;
+        } else if (id == R.id.update_time) {
+            mainLooper.post(setPanelTime);
             return true;
         } else if( id == R.id.send_break) {
             if(!connected) {

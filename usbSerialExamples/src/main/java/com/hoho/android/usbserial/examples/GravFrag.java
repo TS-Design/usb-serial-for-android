@@ -44,9 +44,12 @@ import com.hoho.android.usbserial.driver.UsbSerialProber;
 import com.hoho.android.usbserial.util.SerialInputOutputManager;
 
 import java.io.IOException;
+import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 public class GravFrag extends Fragment implements SerialInputOutputManager.Listener, AdapterView.OnItemSelectedListener {
 
@@ -149,6 +152,20 @@ public class GravFrag extends Fragment implements SerialInputOutputManager.Liste
             if (panelData != null && panelData.containsKey("time"))
                 timeRemote.setText(panelData.getPanelString("time"));
             mainLooper.postDelayed(timeHandler, 1000);
+        }
+    };
+    final Runnable setPanelTime = new Runnable() {
+        @Override
+        public void run() {
+            String currentDate = new SimpleDateFormat("dd MM yyyy", Locale.getDefault()).format(new Date());
+            String currentTime = new SimpleDateFormat("HH mm ss", Locale.getDefault()).format(new Date());
+            if (connected) {
+                String uiTime = currentTime + " " + currentDate;
+                sendPriorityCommand("time", uiTime);
+                Toast.makeText(getActivity(), "Panel Time Updated", Toast.LENGTH_SHORT).show();
+            } else {
+                mainLooper.postDelayed(setPanelTime, 1000); // Keep Trying if disconnected
+            }
         }
     };
     final Runnable waitOnTank = new Runnable() {
@@ -294,6 +311,9 @@ public class GravFrag extends Fragment implements SerialInputOutputManager.Liste
         int id = item.getItemId();
         if (id == R.id.clear) {
             receiveText.setText("");
+            return true;
+        } else if (id == R.id.update_time) {
+            mainLooper.post(setPanelTime);
             return true;
         } else if( id == R.id.send_break) {
             if(!connected) {

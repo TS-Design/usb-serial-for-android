@@ -20,5 +20,5 @@
     <string name="alert_name">AlertDialog</string>
     <string name="dialog_message">No Tanks Set</string>
     <string name="dialog_title">Savepoint Alert Dialog</string>
-    <string name="UiRevision">V4.0.9</string>
+    <string name="UiRevision">0.0.0</string>
 </resources>

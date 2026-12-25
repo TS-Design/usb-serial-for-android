@@ -83,6 +83,7 @@ public class TerminalFragment extends Fragment implements SerialInputOutputManag
     private ScrollView receiveScrollView;
     private boolean autoScroll = true;
     private TextView SerialNumber;
+    private TextView panelVersion;
     public PanelData panelData;
     public boolean duplex = false;
     private TextView timeRemote;
@@ -129,6 +130,7 @@ public class TerminalFragment extends Fragment implements SerialInputOutputManag
     {
         updateCommandList = new ArrayList<>();
         updateCommandList.add("mode");
+        // updateCommandList.add("bok");
         updateCommandList.add("time");
         updateCommandList.add("tank");
         updateCommandList.add("bALT");
@@ -220,7 +222,6 @@ public class TerminalFragment extends Fragment implements SerialInputOutputManag
             }
         }
     };
-
     final Runnable postMsg = new Runnable() {
         public void run() {
             postDataLayer();
@@ -242,6 +243,30 @@ public class TerminalFragment extends Fragment implements SerialInputOutputManag
             else
                 mainLooper.postDelayed(setPanelTime,1000); // Keep Trying if disconnected
                 //Toast.makeText(getActivity(), "HID Timeout", Toast.LENGTH_SHORT).show();
+        }
+    };
+
+    final Runnable getSerialNumber = new Runnable() {
+        public void run() {
+            if (panelData.containsKey("snum")) {
+                SerialNumber.setText(panelData.getPanelString("snum"));
+                sendPriorityCommand("ver", "Query");
+                mainLooper.postDelayed(getPanelVersion, 1000);
+            } else {
+                sendPriorityCommand("snum", "Query");
+                mainLooper.postDelayed(getSerialNumber, 1000);
+            }
+        }
+    };
+
+    final Runnable getPanelVersion = new Runnable() {
+        public void run() {
+            if (panelData.containsKey("ver")) {
+                panelVersion.setText(panelData.getPanelString("ver"));
+            } else {
+                sendPriorityCommand("ver", "Query");
+                mainLooper.postDelayed(getPanelVersion, 1000);
+            }
         }
     };
 
@@ -314,6 +339,7 @@ public class TerminalFragment extends Fragment implements SerialInputOutputManag
             return false;
         });
         SerialNumber = view.findViewById(R.id.SerialNumber);
+        panelVersion = view.findViewById(R.id.panelVersion);
         timeRemote = view.findViewById(R.id.timeRemote);
         altButton = view.findViewById(R.id.altButton);
         bulletinButton = view.findViewById(R.id.bulletButton);
@@ -359,8 +385,11 @@ public class TerminalFragment extends Fragment implements SerialInputOutputManag
                 Toast.makeText(getActivity(), "Spinner Nothing", Toast.LENGTH_SHORT).show();
             }
         });
-        SerialNumber.setText("SN 1234567890");
+        /* Start Panel Data */
         panelData = new ViewModelProvider(requireActivity()).get(PanelViewModel.class).panelData;
+        /* Get Panel Serial Number and write to SerialNumber EditText */
+        // sendPriorityCommand("snum","Query");
+        mainLooper.postDelayed(getSerialNumber,1000);
         return view;
     }
 
@@ -563,8 +592,10 @@ public class TerminalFragment extends Fragment implements SerialInputOutputManag
                 noChlorineAlarm.setText("Cl Alarm Off");
             }
         }
-        for(int i = 0; i < main_mode.getChildCount(); i++){
-            main_mode.getChildAt(i).setEnabled(enableMode);
+        if (main_mode != null) {
+            for(int i = 0; i < main_mode.getChildCount(); i++){
+                main_mode.getChildAt(i).setEnabled(enableMode);
+            }
         }
          if(!popUpDialogPosted) {
             if(panelData.containsKey("tank") && panelData.getPanelString("tank").equals("0")) {
@@ -575,6 +606,14 @@ public class TerminalFragment extends Fragment implements SerialInputOutputManag
     }
 
     private void updateModeSelection() {
+        if (panelData == null) return;
+        if (main_mode == null) {
+            View view = getView();
+            if (view != null) {
+                main_mode = view.findViewById(R.id.main_mode);
+            }
+        }
+        if (main_mode == null) return;
         int buttonId = modeButtonId(panelData.getPanelString("mode"));
         if (buttonId != View.NO_ID) {
             main_mode.check(buttonId);

@@ -3,7 +3,7 @@
     <dimen name="ModeText">20sp</dimen>
     <dimen name="minWidth">50dp</dimen>
     <dimen name="RadioHeight">100dp</dimen>
-    <dimen name="GallonTextSize">15sp</dimen>
+    <dimen name="GallonTextSize">20sp</dimen>
     <dimen name="RadioButtonTextSize">20sp</dimen>
     <dimen name="ModeButtonMinWidth">50dp</dimen>
     <dimen name="RadioButtonMarginTop">20dp</dimen>

@@ -347,13 +347,13 @@ public class AnrFragment extends Fragment implements SerialInputOutputManager.Li
         alarmLatch.setOnClickListener(v -> alarmLatchCallback());
         alarmHistory = view.findViewById(R.id.alarmHistory);
         recirTest = view.findViewById(R.id.recirTest);
-        recirTest.setOnClickListener(v -> recirTestCallback());
+        // recirTest.setOnClickListener(v -> recirTestCallback());
         ffTest = view.findViewById(R.id.ffTest);
-        ffTest.setOnClickListener(v -> ffTestCallback());
+        // ffTest.setOnClickListener(v -> ffTestCallback());
         peristalticTest = view.findViewById(R.id.peristalticTest);
-        peristalticTest.setOnClickListener(v -> peristalticTestCallback());
+        // peristalticTest.setOnClickListener(v -> peristalticTestCallback());
         effPumpTest = view.findViewById(R.id.effPumpTest);
-        effPumpTest.setOnClickListener(v -> effPumpTestCallback());
+        // effPumpTest.setOnClickListener(v -> effPumpTestCallback());
         //effPumpAlarmTime = view.findViewById(R.id.effPumpAlarmTime);
         effStatus = view.findViewById(R.id.effStatus);
         timeRemote = view.findViewById(R.id.timeRemote);

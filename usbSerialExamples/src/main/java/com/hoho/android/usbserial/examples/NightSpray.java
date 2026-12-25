@@ -345,7 +345,7 @@ public class NightSpray extends Fragment implements SerialInputOutputManager.Lis
         // peristalticTest = view.findViewById(R.id.peristalticTest);
         //peristalticTest.setOnClickListener(v -> peristalticTestCallback());
         effPumpTest = view.findViewById(R.id.effPumpTest);
-        effPumpTest.setOnClickListener(v -> effPumpTestCallback());
+        // effPumpTest.setOnClickListener(v -> effPumpTestCallback());
         //effPumpAlarmTime = view.findViewById(R.id.effPumpAlarmTime);
         // effStatus = view.findViewById(R.id.effStatus);
         doseRemaining = view.findViewById(R.id.doseRemaining);
