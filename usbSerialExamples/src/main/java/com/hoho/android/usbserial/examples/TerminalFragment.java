@@ -77,8 +77,6 @@ public class TerminalFragment extends Fragment implements SerialInputOutputManag
     public String priorityCommandValue;
     public String priorityCommand;
     public boolean priorityCommandEnabled;
-    //Handler timerHandler;
-    //String currentDateTimeString = java.text.DateFormat.getDateTimeInstance().format(new Date());
     private TextView receiveText;
     private ScrollView receiveScrollView;
     private boolean autoScroll = true;
@@ -103,7 +101,6 @@ public class TerminalFragment extends Fragment implements SerialInputOutputManag
     private Button noChlorineAlarm;
     private Spinner tankDropDown;
     private ArrayAdapter<CharSequence> tankAdapter;
-    //private TextView remoteTime;
     private SerialInputOutputManager usbIoManager;
     private UsbSerialPort usbSerialPort;
     private UsbPermission usbPermission = UsbPermission.Unknown;
@@ -120,8 +117,7 @@ public class TerminalFragment extends Fragment implements SerialInputOutputManag
     public String remoteDay = "00";
     public String remoteMonth = "00";
     public boolean popUpDialogPosted = false;
-    //public Menu menu;
-    //Button showPopupBtn, closePopupBtn;
+
     /*  List of data layer commands to process
      *   command index keeps trck of next command to send
      *   command lenght is length of commandList
@@ -245,7 +241,6 @@ public class TerminalFragment extends Fragment implements SerialInputOutputManag
                 //Toast.makeText(getActivity(), "HID Timeout", Toast.LENGTH_SHORT).show();
         }
     };
-
     final Runnable getSerialNumber = new Runnable() {
         public void run() {
             if (panelData.containsKey("snum")) {
@@ -258,7 +253,6 @@ public class TerminalFragment extends Fragment implements SerialInputOutputManag
             }
         }
     };
-
     final Runnable getPanelVersion = new Runnable() {
         public void run() {
             if (panelData.containsKey("ver")) {
@@ -356,8 +350,6 @@ public class TerminalFragment extends Fragment implements SerialInputOutputManag
         altButton.setOnClickListener(v -> altButtonCallback());
         bulletinButton.setOnClickListener(v -> bulletCallBack());
         noChlorineAlarm.setOnClickListener(v -> noChlorineAlarmCallback());
-        //cancelManual.setOnClickListener(v -> cancelManualCallback());
-
         /* Spinner Tank Size */
         tankDropDown = view.findViewById(R.id.tankDropDown);
         tankAdapter = ArrayAdapter.createFromResource(requireActivity(), R.array.tankArray, R.layout.mode_spinner);
@@ -473,7 +465,6 @@ public class TerminalFragment extends Fragment implements SerialInputOutputManag
         priorityCommand = pCmd;
         priorityCommandValue = pValue;
     }
-
     private void connect() {
         UsbDevice device = null;
         UsbManager usbManager = (UsbManager) getActivity().getSystemService(Context.USB_SERVICE);
@@ -604,7 +595,6 @@ public class TerminalFragment extends Fragment implements SerialInputOutputManag
             }
         }
     }
-
     private void updateModeSelection() {
         if (panelData == null) return;
         if (main_mode == null) {
@@ -619,7 +609,6 @@ public class TerminalFragment extends Fragment implements SerialInputOutputManag
             main_mode.check(buttonId);
         }
     }
-
     static int modeButtonId(String mode) {
         if (mode == null) return View.NO_ID;
         switch (mode) {

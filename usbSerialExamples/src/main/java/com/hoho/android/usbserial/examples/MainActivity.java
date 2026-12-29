@@ -47,7 +47,7 @@ public class MainActivity extends AppCompatActivity implements FragmentManager.O
         if("android.hardware.usb.action.USB_DEVICE_ATTACHED".equals(intent.getAction())) {
             TerminalFragment terminal = (TerminalFragment)getSupportFragmentManager().findFragmentByTag("terminal");
             if (terminal != null) {
-                terminal.status("USB device detected");
+                 terminal.status("USB device detected");
                 Toast.makeText(this, "USB device detected", Toast.LENGTH_SHORT).show();
             }
         }

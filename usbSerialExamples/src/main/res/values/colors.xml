@@ -20,5 +20,9 @@
     <color name="RedAlarmBackground">#EC1016</color>
     <color name="WaterLevelBackground">#E91E63</color>
     <color name="BannerDefault">#575843</color>
+    <color name="TerminalLabelText">#000000</color>
+    <color name="TerminalLabelBackground">@color/design_default_color_background</color>
+    <color name="TerminalValueBackground">#A39F9F</color>
+    <color name="TerminalValueText">#D7D745</color>
 
 </resources>

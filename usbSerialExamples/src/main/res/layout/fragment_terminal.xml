@@ -10,8 +10,8 @@
 
     <RadioGroup
         android:id="@+id/main_mode"
-        android:layout_width="346dp"
-        android:layout_height="432dp"
+        android:layout_width="343dp"
+        android:layout_height="383dp"
         android:layout_marginTop="24dp"
         android:orientation="vertical"
         android:visibility="visible"
@@ -24,7 +24,6 @@
             android:id="@+id/binit"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
             android:checked="false"
             android:minWidth="@dimen/minWidth"
             android:text="Factory"
@@ -132,7 +131,7 @@
         android:layout_width="188dp"
         android:layout_height="50dp"
         android:spinnerMode="dropdown"
-        android:textColor="@color/cardview_light_background"
+        android:textColor="@color/TerminalValueText"
         android:textSize="18sp"
         android:visibility="visible"
         app:layout_constraintStart_toStartOf="@+id/_gallonslabel"
@@ -142,30 +141,32 @@
         android:id="@+id/panelRevHDR"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
+        android:background="@color/TerminalLabelBackground"
         android:text="Panel Version"
+        android:textAppearance="@style/TextAppearance.AppCompat.Small"
+        android:textColor="@color/TerminalLabelText"
         android:textSize="@dimen/GallonTextSize"
         app:layout_constraintBottom_toTopOf="@+id/panelVersion"
-        app:layout_constraintStart_toStartOf="@+id/panelVersion" />
+        app:layout_constraintStart_toStartOf="@+id/main_mode" />
 
     <TextView
         android:id="@+id/timeLabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:background="@color/TerminalLabelBackground"
         android:text="Panel Time"
-        android:textColor="@android:color/secondary_text_dark"
+        android:textColor="@color/TerminalLabelText"
         android:textSize="@dimen/GallonTextSize"
-        app:layout_constraintStart_toStartOf="@+id/uiVersion"
+        app:layout_constraintStart_toStartOf="@+id/uiVersionText"
         app:layout_constraintTop_toBottomOf="@+id/uiVersion" />
 
     <TextView
         android:id="@+id/timeRemote"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
 
         android:text="00:00:00"
-        android:textColor="@android:color/secondary_text_dark"
+        android:textColor="@color/TerminalValueText"
         android:textSize="20dp"
         android:visibility="visible"
         app:layout_constraintStart_toStartOf="@+id/timeLabel"
@@ -175,10 +176,13 @@
         android:id="@+id/SerialNumberText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginStart="108dp"
+        android:background="@color/TerminalLabelBackground"
         android:text="Panel SN"
+        android:textColor="@color/TerminalLabelText"
         android:textSize="@dimen/GallonTextSize"
         app:layout_constraintBottom_toTopOf="@+id/SerialNumber"
-        app:layout_constraintStart_toStartOf="@+id/SerialNumber"
+        app:layout_constraintStart_toEndOf="@+id/panelRevHDR"
         app:layout_constraintTop_toTopOf="@+id/panelRevHDR"
         app:layout_constraintVertical_bias="0.0" />
 
@@ -186,43 +190,45 @@
         android:id="@+id/SerialNumber"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:ems="10"
+        android:layout_marginStart="12dp"
+        android:textColor="@color/TerminalValueText"
         android:inputType="number"
         android:text="0000"
         android:textSize="@dimen/GallonTextSize"
-        app:layout_constraintStart_toEndOf="@+id/panelVersion"
+        app:layout_constraintStart_toStartOf="@+id/SerialNumberText"
         app:layout_constraintTop_toTopOf="@+id/panelVersion" />
 
     <TextView
         android:id="@+id/panelVersion"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="20dp"
-        android:layout_marginTop="48dp"
-        android:ems="10"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="64dp"
+        android:textColor="@color/TerminalValueText"
         android:text="0.0.0"
         android:textSize="@dimen/GallonTextSize"
-        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintStart_toStartOf="@+id/panelRevHDR"
         app:layout_constraintTop_toBottomOf="@+id/main_mode" />
 
     <TextView
         android:id="@+id/uiVersionText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:background="@color/TerminalLabelBackground"
         android:inputType="text"
         android:text="UI Version"
+        android:textColor="@color/TerminalLabelText"
         android:textSize="@dimen/GallonTextSize"
         app:layout_constraintEnd_toStartOf="@+id/_gallonslabel"
         app:layout_constraintHorizontal_bias="0.0"
-        app:layout_constraintStart_toStartOf="@+id/panelVersion"
+        app:layout_constraintStart_toStartOf="@+id/panelRevHDR"
         app:layout_constraintTop_toBottomOf="@+id/panelVersion" />
 
     <TextView
         android:id="@+id/uiVersion"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:ems="10"
+        android:textColor="@color/TerminalValueText"
         android:text="0.0.0"
         android:textSize="@dimen/GallonTextSize"
         app:layout_constraintStart_toStartOf="@+id/panelVersion"
@@ -232,10 +238,11 @@
         android:id="@+id/_gallonslabel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:background="@color/TerminalLabelBackground"
         android:text="Tank Size Gallons"
-        android:textColor="@android:color/secondary_text_dark"
+        android:textColor="@color/TerminalLabelText"
         android:textSize="@dimen/GallonTextSize"
-        app:layout_constraintStart_toStartOf="@+id/SerialNumber"
+        app:layout_constraintStart_toStartOf="@+id/SerialNumberText"
         app:layout_constraintTop_toBottomOf="@+id/SerialNumber" />
 
     <ScrollView
